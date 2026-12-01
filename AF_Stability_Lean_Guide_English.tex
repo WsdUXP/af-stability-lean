@@ -1,0 +1,160 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,top=21mm,bottom=19mm,headheight=15pt]{geometry}
+\usepackage{fontspec,amsmath,amssymb,xcolor,fancyhdr,titlesec,hyperref,microtype}
+\setmainfont[BoldFont=texgyrepagella-bold.otf,ItalicFont=texgyrepagella-italic.otf]{texgyrepagella-regular.otf}
+\setsansfont[BoldFont=texgyreheros-bold.otf]{texgyreheros-regular.otf}
+\setmonofont[Scale=.85]{lmmono10-regular.otf}
+\definecolor{ink}{HTML}{192830}
+\definecolor{accent}{HTML}{165763}
+\definecolor{muted}{HTML}{496169}
+\hypersetup{unicode,pdftitle={The Lean Proof of Alexandrov–Fenchel Stability: Assumptions and Proofs for Theorem 1 (English Edition)},pdfsubject={Geometric axioms and proved results in the Lean formalization of Theorem 1},pdflang={en},colorlinks=true,urlcolor=accent,linkcolor=accent}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{muted} Alexandrov--Fenchel stability}\fancyhead[R]{\small\sffamily\color{muted} Theorem 1\enspace/\enspace English edition}
+\fancyfoot[R]{\small\sffamily\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\setcounter{secnumdepth}{0}
+\titleformat{\subsection}{\LARGE\sffamily\bfseries\color{accent}}{}{0pt}{}
+\titleformat{\subsubsection}{\large\sffamily\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{0pt}{8pt}
+\titlespacing*{\subsubsection}{0pt}{6pt}{3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.5pt plus .2pt}
+\setlength{\emergencystretch}{3em}\raggedbottom
+\providecommand{\tightlist}{}
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{25}{29}\selectfont The Lean Proof of\\Alexandrov--Fenchel Stability\par}
+{\sffamily\large\color{muted} Assumptions and Proofs for Theorem 1 (English Edition)\par}
+\vspace{9pt}
+\subsection{Theorem 1 and its hypotheses}\label{theorem-1-and-its-hypotheses}
+
+Theorem 1 of \emph{Stability in the Alexandrov--Fenchel inequality} gives a single \(L^1\) estimate for an entire family of mixed area measures. The Lean proof uses 19 geometric results from Part I (§§2--5) of \emph{Equality cases of the Alexandrov--Fenchel inequality}. The lemma and proposition numbers below refer to the manuscript versions used in the formalization.
+
+\textbf{Theorem 1.} Let \(n\ge2\), let \(B\) be the Euclidean unit ball, and let \(\mathcal C=(C_1,\ldots,C_{n-2})\) be a critical tuple of convex bodies in \(\mathbb R^n\). Write \(\mathcal A\) for its family of maximal critical blocks. There exists \(K_{\mathcal C}\ge0\) with the following property. For every virtual body \(f\) satisfying \(V_n(f,B,\mathcal C)=0\), there exist \(s\in\mathbb R^n\) and a degenerate function \(\chi_\alpha\) for each \(\alpha\in\mathcal A\) such that, for every convex body \(X\subseteq B\), \[
+\int_{S^{n-1}}\!\left| f(u)-\langle s,u\rangle-\sum_{\alpha\in\mathcal A}\chi_\alpha(u)\right|\,dS_{X,\mathcal C}(u)
+\le K_{\mathcal C}\sqrt{-V_n(f,f,\mathcal C)}.
+\]
+
+Here \(S_{X,\mathcal C}\) is the mixed area measure. The constant \(K_{\mathcal C}\) is chosen before \(f\), and the same \(s\) and \(\chi_\alpha\) work for every \(X\). Lean states the proposition as \texttt{TheoremOne} and proves it as \texttt{theoremOne}, both in the namespace \texttt{AFStability}.
+
+\textbf{Critical blocks and degenerate functions.} For an index set \(I\), let \(E_I\) be the linear span of all \(C_i-C_i\) with \(i\in I\). The tuple is critical if \(\dim E_I\ge |I|+1\) for every nonempty \(I\). A maximal critical block is a nonempty \(I\) that attains equality and is maximal under inclusion among such sets. A virtual body is represented on the sphere by a difference of support functions. A function is degenerate on \(\alpha\) if it has the form \(h_M-h_N\) for convex bodies \(M,N\subseteq E_\alpha\) satisfying \(V_{E_\alpha}(M,\mathcal C_\alpha)=V_{E_\alpha}(N,\mathcal C_\alpha)\). See \texttt{Critical} and \texttt{Degenerate}.
+
+The next three sections list all 19 geometric axioms on which the main proof depends. The last two sections follow the proofs in the stability paper. Declaration names identify the results in the full Lean project. The project also uses theorems from mathlib and the standard logical axioms listed on the final page.
+
+\newpage
+\subsection{Assumptions on mixed volumes and area measures}\label{assumptions-on-mixed-volumes-and-area-measures}
+
+Lean declares each of the 19 geometric inputs below as an \texttt{axiom} in the namespace \texttt{AFStability.PartI}. Write \(Q_{\mathcal C}(f,g)=V_n(f,g,\mathcal C)\). The numbers 01--19 refer to this list. Section and equation references in the list are to the equality paper.
+
+\textbf{01. Existence of mixed area measures.} For each reference tuple \(\mathcal C\) and convex body \(X\), there is a finite positive measure \(S_{X,\mathcal C}\) on the unit sphere such that \(\int h_K\,dS_{X,\mathcal C}=nV_n(K,X,\mathcal C)\) for every convex body \(K\). See §2.1, (2.2). \texttt{exists\_\allowbreak{}area} (\texttt{PartI.lean})
+
+\textbf{02. Weak continuity.} Fix \(X\). If each body in \(\mathcal C_j\) converges in Hausdorff distance to the corresponding body in \(\mathcal C\), then \(S_{X,\mathcal C_j}\) converges weakly to \(S_{X,\mathcal C}\). See §2.1, following (2.2). \texttt{weak\_\allowbreak{}area} (\texttt{ApproximationLimit.lean})
+
+\textbf{03. Nonnegativity and the dimension criterion.} The mixed volume of convex bodies is nonnegative. It is positive precisely when the Minkowski sum of every nonempty subtuple has affine dimension at least the size of that subtuple. The subtuples may include either or both test bodies. See §§2.1, 2.3, Fact 2.1. \texttt{dimension\_\allowbreak{}criterion} (\texttt{PartI.lean})
+
+\textbf{04. Monotonicity.} If \(X\subseteq Y\), then \(Q_{\mathcal C}(X,T)\le Q_{\mathcal C}(Y,T)\) for every convex body \(T\). See §2.1, following (2.1). \texttt{monotone} (\texttt{PartI.lean})
+
+\textbf{05. The Alexandrov--Fenchel inequality for convex bodies.} For convex bodies \(X,Y\), one has \(Q_{\mathcal C}(X,X)Q_{\mathcal C}(Y,Y)\le Q_{\mathcal C}(X,Y)^2\). See (1.1) and its use in Part I, §5.2. \texttt{body\_\allowbreak{}AF} (\texttt{PartI.lean})
+
+\textbf{06. Locality.} If virtual bodies \(p,m\) define nonnegative functions on the sphere and at least one vanishes at each point, then \(Q_{\mathcal C}(p,m)=0\). See the locality argument in §2.2 leading to (2.3). \texttt{locality} (\texttt{PartI.lean})
+
+\textbf{07. Maximal support.} Every convex body \(X\) satisfies \(\operatorname{supp} S_{X,\mathcal C}\subseteq\operatorname{supp}S_{B,\mathcal C}\). See §2.3, (2.4). \texttt{maximal\_\allowbreak{}support} (\texttt{PartI.lean})
+
+Lean proves uniqueness of the mixed area measure in \texttt{isArea\_\allowbreak{}unique} and uses assumption 06 to derive the virtual-body identity (2.3), \(Q_{\mathcal C}(|f|,|f|)=Q_{\mathcal C}(f,f)\), in \texttt{virtual\_\allowbreak{}abs\_\allowbreak{}self}.
+
+\newpage
+\subsection{Assumptions on projections and intrinsic measures}\label{assumptions-on-projections-and-intrinsic-measures}
+
+\textbf{08. The projection formula.} Suppose \(d=|I|+1=\dim E\), \(Y\subseteq E\), and the direction space of \(C_i\) lies in \(E\) for every \(i\in I\). Then
+
+\[
+V_n(Y,Z,\mathcal C)=\binom nd^{-1}
+V_E(Y,\mathcal C_I)\,V_{E^\perp}(P_{E^\perp}Z,P_{E^\perp}\mathcal C_{I^c}).
+\]
+
+Translate the bodies in \(\mathcal C_I\) into \(E\) to evaluate the first factor. Project each body in \(\mathcal C_{I^c}\) orthogonally to evaluate the second. See §2.3, (2.5). \texttt{saturated\_\allowbreak{}projection} (\texttt{BlockProjection.lean})
+
+\textbf{09. Existence of the intrinsic mixed area measure.} For a maximal critical block \(\alpha\), let \(E=E_\alpha\) and \(d=\dim E\). There is a measure \(\xi\) on the unit sphere of \(E\) such that \(\int h_K\,d\xi=d\,V_E(K,\mathcal C_\alpha)\) for every convex body \(K\subseteq E\). This is (2.2) of §2.1 applied in \(E\). The measure is used in §4. \texttt{intrinsic\_\allowbreak{}area\_\allowbreak{}exists} (\texttt{IntrinsicPartI.lean})
+
+\textbf{10. Finite support for a polytopal block.} If every reference body in \(\alpha\) is a polytope, then the intrinsic measure in 09 has finite support. See the facet-area formula for polytopes and its polarization in §§2.1, 5.1. \texttt{intrinsic\_\allowbreak{}area\_\allowbreak{}finite\_\allowbreak{}of\_\allowbreak{}polytopes} (\texttt{IntrinsicPartI.lean})
+
+\textbf{11. Minkowski's existence theorem.} In dimension \(d\ge2\), a finite positive measure on the unit sphere with vanishing first moment and support spanning the space is the surface area measure of a full-dimensional convex body. See the opening of §4. \texttt{minkowski\_\allowbreak{}intrinsic} (\texttt{IntrinsicPartI.lean})
+
+\textbf{12. Finitely supported surface area measures.} If the surface area measure of a full-dimensional convex body \(A\) has finite support, then \(A\) is a polytope. See the discrete Minkowski theorem and uniqueness up to translation at the beginning of §4. \texttt{finite\_\allowbreak{}surface\_\allowbreak{}polytope} (\texttt{GluingCoordinate.lean})
+
+\textbf{13. A common density for all block replacements.} Fix the reference bodies outside \(\alpha\) and the test bodies \(K,X\). There is one virtual body \(r\) in \(E_\alpha\) such that \(V_n(K,X,\mathcal T)=\int r\,d\xi_{\mathcal T_\alpha}\) for the original block and for every replacement by \(|\alpha|\) copies of a single full-dimensional body in \(E_\alpha\). See Lemma 4.1, first assertion. \texttt{critical\_\allowbreak{}volume\_\allowbreak{}density\_\allowbreak{}4\_\allowbreak{}1} (\texttt{IntrinsicPartI.lean})
+
+Lean derives the pairing formula used in (2.6) from 08 and the intrinsic integral representation. It also proves that the intrinsic measure has vanishing first moment. \texttt{volume\_\allowbreak{}projection\_\allowbreak{}2\_\allowbreak{}6}, \texttt{intrinsic\_\allowbreak{}area\_\allowbreak{}centered}
+
+\newpage
+\subsection{Assumptions on equality and exposed faces}\label{assumptions-on-equality-and-exposed-faces}
+
+\textbf{14. Translations and degenerate functions lie in the kernel.} Let \(\mathcal C\) be critical. Suppose \(r\) agrees on the whole sphere with a linear function plus a sum of degenerate functions, one for each maximal critical block. Then \(Q_{\mathcal C}(r,g)=0\) for every virtual body \(g\). See §3.3. \texttt{expression\_\allowbreak{}kernel} (\texttt{PatchGeometry.lean})
+
+\textbf{15. The kernel for polytopal reference bodies.} Suppose the critical tuple \(\mathcal P\) consists of polytopes and \(Q_{\mathcal P}(f,g)=0\) for every virtual body \(g\). On \(\operatorname{supp}S_{B,\mathcal P}\), the function \(f\) agrees with a linear function plus a sum of degenerate functions, one for each maximal critical block. See Theorem 3.3, the polytopal equality theorem of Shenfeld and van Handel. \texttt{polytopal\_\allowbreak{}equality} (\texttt{PolytopalBase.lean})
+
+\textbf{16. Support on facet normals.} If the normal fan of a full-dimensional polytope \(R\) refines the normal fan of every reference body, then \(S_{R,\mathcal C}\) is supported on the outer unit normals to the facets of \(R\). See §5.1. \texttt{support\_\allowbreak{}of\_\allowbreak{}compatible} (\texttt{PolytopalBase.lean})
+
+\textbf{17. Atoms of polytopal mixed area measures.} In a Euclidean space of dimension \(m\ge2\), the mixed area measure of \(m-1\) polytopes satisfies the support-function integral formula, has finite support, and assigns mass
+
+\[
+S_{P_1,\ldots,P_{m-1}}(\{u\})
+=V_{u^\perp}\big(F(P_1,u),\ldots,F(P_{m-1},u)\big)
+\]
+
+to each unit direction \(u\). Translate the exposed faces into \(u^\perp\) to compute the right-hand side. See §2.1, (2.2), and §5.1, (5.2). \texttt{polyhedral\_\allowbreak{}area} (\texttt{GraphPartIFaceLaws.lean})
+
+\textbf{18. The facet sum on a common fan.} Let \(K,L\) be polytopes on a common fan compatible with the remaining reference bodies \(\mathcal D_{\setminus b}\). For any convex test body \(X\), summing \(h_X(u)\) times the mixed volume of the exposed faces over the facet normals \(u\) gives \(nV_n(X,K,L,\mathcal D_{\setminus b})\). Lean takes this integrated form of (2.2) and (5.2) as a separate input. \texttt{convex\_\allowbreak{}face\_\allowbreak{}law} (\texttt{PatchGeometry.lean})
+
+\textbf{19. Mixed volumes of exposed faces.} Fix the remaining exposed faces in \(u^\perp\). The mixed-volume pairing of the exposed faces of two convex bodies is nonnegative and satisfies the Alexandrov--Fenchel inequality. In its first argument the pairing is Minkowski additive and positively homogeneous. See §§2.1, 5.1--5.2. \texttt{face\_\allowbreak{}volume\_\allowbreak{}laws} (\texttt{PatchGeometry.lean})
+
+The count of 19 refers to Lean declarations. For example, 17 and 18 both use (5.2). Item 15 supplies the polytopal equality characterization. Lean proves the quantitative stability estimate for polytopal tuples. \texttt{polytopal\_\allowbreak{}stability}
+
+\newpage
+\subsection{Proofs for a single exceptional block}\label{proofs-for-a-single-exceptional-block}
+
+Call a maximal critical block \emph{exceptional} if it contains a reference body that is not a polytope. The numbering below follows the stability paper unless the equality paper is named explicitly.
+
+\textbf{Lemmas 1.2--1.3. Intrinsic duality and normalization.} If an intrinsic virtual body and an ambient virtual body have the same pairings on all replacements of a block, Lemma 1.2 bounds the weighted \(L^1\) distance of the intrinsic function from linear functions by the ambient \(L^1\) norm. Lean also constructs the geometric data for this argument. Lemma 1.3 corrects \(f\) so that the required mixed moments vanish simultaneously for all replacements, with a bound on the change in energy. \texttt{intrinsic\_\allowbreak{}duality}, \texttt{mixed\_\allowbreak{}area\_\allowbreak{}duality\_\allowbreak{}family}, \texttt{normalize\_\allowbreak{}one\_\allowbreak{}block}, \texttt{actual\_\allowbreak{}normal\_\allowbreak{}family}.
+
+\textbf{Lemmas 1.4--1.6. Finite quadrature and traces.} Lemma 1.4 expresses the expectation of an integrable finite-dimensional random vector as a finite convex combination of its values. Lemma 1.5 constructs a random finitely supported measure. Each sample has the original mass and first and second moments, and its expectation is the original measure. Lemma 1.6 selects a finitely supported measure that also matches the integrals of a prescribed finite family of continuous functions and satisfies a trace estimate on the finite set \(U\). \texttt{finiteExpectation}, \texttt{sphereBarycentricQuadrature}, \texttt{finiteCriticalTraces}, \texttt{criticalTraceSampleInputs}.
+
+\textbf{Lemma 1.7. Fiber graphs and energy.} Suppose all reference bodies outside \(\alpha\) are polytopes, and write \(B_{E_\alpha}=B\cap E_\alpha\). For every unit vector \(v\) in \(E_\alpha\), Lean constructs a nonempty connected graph. The vertex radii and the numbers of vertices and edges are uniformly bounded. Positive edge weights belong to a fixed finite set, and ray directions lie in \(U=\operatorname{supp}S_{B_{E_\alpha},\mathcal C}\). For a polytopal replacement with finitely supported intrinsic measure \(\lambda\) and \(z|_U=0\), the energy satisfies
+
+\[
+-nV_n(z,z,\mathcal C_\lambda)=q_{0,\lambda}(z)+
+\frac{\int q_v\big(z(v+\cdot)\big)\,d\lambda(v)}
+{(n-1)\binom{n-2}{|\alpha|}}.
+\]
+
+When the equatorial edge weights agree with those of a fixed reference replacement, Lean also proves an \(L^1\) bound for the equatorial contribution. \texttt{all\_\allowbreak{}direction\_\allowbreak{}graphs}, \texttt{canonical\_\allowbreak{}graph\_\allowbreak{}energy}, \texttt{canonical\_\allowbreak{}equatorial\_\allowbreak{}bound\_\allowbreak{}of\_\allowbreak{}weights}.
+
+\textbf{Lemma 1.8 and Proposition 1.1.} With polytopes outside the block, first fix a stability constant \(K\) depending only on the reference tuple. For every finite family of continuous functions, Lemma 1.8 selects a replacement that matches their integrals and satisfies the estimate with this \(K\). Approximation of the outside bodies then gives Proposition 1.1 for every tuple with at most one exceptional block. \texttt{lemmaOneEight}, \texttt{selected\_\allowbreak{}of\_\allowbreak{}polytopal\_\allowbreak{}outside}, \texttt{propositionOneOne}.
+
+\textbf{Proposition 1.9 and Proposition 7.1 of the equality paper.} Start with a centered critical polytopal tuple \(\mathcal P\) with stability constant \(K\). Keep the bodies in its maximal critical blocks fixed and enlarge the others within \(MB\). Proposition 1.9 gives a stability constant of order \(O_{M,\mathcal P}(1+K)\), with dependence on \(\mathcal P\) controlled by a positive lower bound for the specified mixed volumes. Lean proves both quantitative statements. \texttt{propositionOneNine}, \texttt{equalitySevenOne}.
+
+\newpage
+\subsection{Proofs for several exceptional blocks and Theorem 1}\label{proofs-for-several-exceptional-blocks-and-theorem-1}
+
+\textbf{Lemma 2.1. Normalizing two blocks simultaneously.} For two distinct maximal critical blocks \(\alpha,\beta\), one correction makes the required mixed moments vanish simultaneously under replacement. The original deficit controls the approximation error and the energy after correction. \texttt{normalize\_\allowbreak{}two\_\allowbreak{}blocks}.
+
+\textbf{Lemma 2.2. Comparing two trace measures.} Let \(w\) be a linear function plus a sum of degenerate functions from the unchanged blocks. After subtracting a linear function determined by a vector \(s_\beta\in E_\beta\), the error in one trace measure is bounded by the \(L^1\) norm of \(w\) in the other. Lean proves the comparison for the given pair of measures and bounds the linear part uniformly in a neighborhood for weak convergence. A countable cover is used to select samples with a uniform constant for the induction. \texttt{ComparisonGeometry.compare}, \texttt{linearControl}, \texttt{selectOnCountableCover}.
+
+\textbf{Lemma 2.3. Gluing three corrections.} Replace \(\alpha\) alone, \(\beta\) alone, or both blocks together. From the corrections on these three tuples, Lean constructs a single correction for the original tuple and bounds its error. \texttt{threeCornerGluing}, \texttt{SampleGeometry.glue}.
+
+\textbf{Lemma 2.4 and Theorem 1.} From two independent random polytopal replacements, Lemma 2.4 selects a pair for which all three estimates hold simultaneously. Induction on the number of exceptional blocks now proves Theorem 1. Proposition 1.1 supplies the base case, and the two-block replacement gives the induction step. \texttt{selectThree}, \texttt{PairLaw.estimate}, \texttt{twoBlockStep\_\allowbreak{}from\_\allowbreak{}partI}, \texttt{theoremOne}.
+
+\subsubsection{Checking the proof}\label{checking-the-proof}
+
+Run the following commands from the root of the unpacked Lean project.
+
+\begin{verbatim}
+lake build
+lake env lean CheckStability.lean
+lake env lean AuditTheoremOne.lean
+\end{verbatim}
+
+\texttt{CheckStability.lean} spells out the quantifiers in the main statement and checks the axioms of the principal results by name. \texttt{AuditTheoremOne.lean} recursively traces the dependencies of the main proof term. In this version it reaches 19 project axioms and 2,400 project theorem proofs. The foundational axioms used through mathlib are \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+The file \texttt{docs/proof-dependencies.tsv} lists these proofs by Lean module and full declaration name, including private and automatically generated auxiliary theorems. Some companion results have separate proofs. For example, the all-directions version of Lemma 1.7 can be invoked independently. The proof of Theorem 1 uses the graph estimates at atoms of positive mass.
+
+\end{document}
