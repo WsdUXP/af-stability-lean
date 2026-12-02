@@ -1,0 +1,83 @@
+% Compile with XeLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[top=24mm,bottom=25mm,left=25mm,right=25mm,footskip=11mm]{geometry}
+\usepackage{amsmath,fontspec,xcolor,fancyhdr}
+\usepackage{unicode-math}
+\setmainfont[BoldFont=texgyrepagella-bold.otf,ItalicFont=texgyrepagella-italic.otf]{texgyrepagella-regular.otf}
+\setsansfont[BoldFont=texgyreheros-bold.otf]{texgyreheros-regular.otf}
+\setmonofont[Scale=.88]{lmmono10-regular.otf}
+\setmathfont{texgyrepagella-math.otf}
+\usepackage[unicode,hidelinks]{hyperref}
+\definecolor{ink}{HTML}{1E343A}
+\definecolor{teal}{HTML}{23615C}
+\definecolor{rulegray}{HTML}{ADC4BE}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\fancyhf{}\pagestyle{fancy}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.35pt}
+\fancyfoot[R]{\small\sffamily\color{teal}\thepage}
+\newcommand{\topic}[1]{\par\addvspace{9pt}{\sffamily\large\bfseries\color{teal}#1\par}\nobreak\vspace{1pt}}
+\newcommand{\name}[1]{\nolinkurl{#1}}
+\newcommand{\entry}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\V}{\mathrm V}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\spt}{\operatorname{supp}}
+
+\usepackage{xeCJK}
+\setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
+\setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
+\hypersetup{pdftitle={混合体积与 AF 稳定性：Lean 证明指南（中文版）},pdfauthor={},pdfsubject={定理 1 的假设、已证明的结论与 Lean 公理检查}}
+\fancyfoot[L]{\small\sffamily\color{teal}混合体积与 AF 稳定性\enspace/\enspace 中文版}
+\begin{document}
+{\sffamily\fontsize{24}{29}\selectfont\bfseries\color{ink}混合体积与 AF 稳定性\par}
+{\sffamily\large Lean 证明指南（中文版）\par}
+\topic{定理 1}
+设 $n\ge2$，$B$ 为 $\mathbb R^n$ 中的闭单位球，$\CC=(C_1,\ldots,C_{n-2})$ 为一组非空紧凸集。对于每个非空指标集 $J$，记 $E_J=\sum_{j\in J}\operatorname{span}(C_j-C_j)$。定理对 $\CC$ 的假设是临界性，即每个这样的 $J$ 都满足 $\dim E_J\ge |J|+1$。在取等的指标集中，按包含关系取极大元，得到极大临界块的集合 $\MM(\CC)$。当 $n=2$ 时，参考组和 $\MM(\CC)$ 均为空。
+
+记 $Q_{\CC}(f,g)=\V_n(f,g,\CC)$，其中混合体积按双线性延拓到支撑函数的有限实线性组合。存在常数 $K_{\CC}\ge0$，使得对每个满足 $Q_{\CC}(f,h_B)=0$ 的 $f$，可以选取一个向量 $s\in\mathbb R^n$，并为每个 $J\in\MM(\CC)$ 选取一个退化函数 $\chi_J$，使得
+$$
+\int_{S^{n-1}}\!\left| f(u)-\langle s,u\rangle-
+    \sum_{J\in\MM(\CC)}\chi_J(u)\right|\, dS_{X,\CC}(u)
+\;\le\; K_{\CC}\sqrt{-Q_{\CC}(f,f)}
+$$
+对每个非空紧凸集 $X\subseteq B$ 都成立。常数只依赖于参考组。向量 $s$ 和各个修正项可以依赖于 $f$，并且同一组选取对所有测试凸体 $X$ 都有效。
+
+\topic{临界块上的修正项与混合面积测度}
+记 $\CC_J=(C_j)_{j\in J}$，必要时将其中每个参考体平移到 $E_J$ 中。称 $\chi_J$ 是 $J$ 上的退化函数，是指存在紧凸集 $M,N\subseteq E_J$，使 $\chi_J=h_M-h_N$，且 $\V_{E_J}(M,\CC_J)=\V_{E_J}(N,\CC_J)$。这里的混合体积由 $E_J$ 上的欧氏体积定义。
+
+混合面积测度 $S_{X,\CC}$ 由恒等式 $\int h_Y\,dS_{X,\CC}=n\V_n(Y,X,\CC)$ 刻画，其中 $Y$ 可取任意凸体。Lean 语句对每个满足这条恒等式的测度给出上述估计。这种测度的存在性与唯一性也都有证明。
+
+\topic{Lean 中的定理语句}
+\name{AFStability.theoremOne} 给出 \name{AFStability.TheoremOne} 的证明。\name{AFStability.HoldsWith} 写出了积分估计及其中量词的顺序。
+\newpage
+{\sffamily\fontsize{21}{26}\selectfont\bfseries\color{ink}证明用到了哪些结果\par}
+\topic{已在 Lean 中证明的几何定理}
+\entry{混合体积。} 用欧氏体积的极化定义对称混合体积。已证明加权 Minkowski 和的体积多项式公式、混合体积的多线性、Alexandrov--Fenchel 不等式和混合体积的维数判据。
+
+\entry{混合面积测度。} 在每个正维数，任意一组紧凸体都确定唯一的混合面积测度。当各个凸体按 Hausdorff 距离收敛时，对应的测度弱收敛。在 $n\ge2$ 维，多面体组的测度有有限支撑，每个单位法向上的质量等于相应暴露面的内在混合体积。一维时，测度为 $\delta_{-1}+\delta_{+1}$。弱连续性的声明为 \name{MixedVolume.continuous_mixedAreaMeasure}。
+
+\entry{多面体的等号分类。} 设 $\mathcal P$ 为临界多面体组，且 $Q_{\mathcal P}(f,g)=0$ 对每个虚支撑函数 $g$ 都成立。在 $\spt S_{B,\mathcal P}$ 上，$f$ 等于一个线性函数与每个极大临界块上的一个退化函数之和。证明先沿一般方向投影降维，再把所得修正在混合面积测度的支撑上拼合。对应声明为 \name{AFStability.PartI.polytopal_equality}。
+
+\entry{稳定性。} 多面体等号分类用于证明多面体参考组的稳定性估计。随后，通过替换临界块中的参考体和逼近，将估计推广到任意临界紧凸体组，其中也允许低维参考体。
+
+\topic{假设与复核}
+定理所需的几何条件已列在第一页。多面体等号分类和定理 1 使用的项目公理数均为零。Lean 给出的公理依赖只有 \name{propext}、\name{Classical.choice} 和 \name{Quot.sound}。
+
+几何部分位于 \name{mixed-volume-lean} 仓库，依赖 mathlib。用 \verb|import AFGeometry| 导入完整几何库。在仓库根目录运行
+\begin{verbatim}
+lake build
+lake env lean Audit.lean
+\end{verbatim}
+\name{af-stability-lean} 仓库导入固定版本的几何库。在稳定性仓库的根目录运行
+\begin{verbatim}
+lake build
+lake env lean CheckStability.lean
+lake env lean AuditTheoremOne.lean
+\end{verbatim}
+最后一条命令从定理 1 出发，沿两个项目中的证明逐层检查，列出实际使用的公理。
+\end{document}

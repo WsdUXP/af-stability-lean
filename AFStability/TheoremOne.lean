@@ -1,4 +1,4 @@
-import AFStability.GraphCanonicalComparison
+import AFGeometry.GraphCanonicalComparison
 
 /-! Theorem 1 of the stability article. The declarations below expose the
 single-block graph construction, the selected replacement estimate, and

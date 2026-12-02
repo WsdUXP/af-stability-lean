@@ -6,17 +6,7 @@ open Lean Elab Command
 
 namespace ProofBodyAudit
 
-def projectName (n : Name) : Bool := (`AFPart2).isPrefixOf n || (`AFStability).isPrefixOf n
-
-def expected : Array Name := #[
-  `AFStability.PartI.body_AF, `AFStability.PartI.convex_face_law,
-  `AFStability.PartI.critical_volume_density_4_1, `AFStability.PartI.dimension_criterion,
-  `AFStability.PartI.exists_area, `AFStability.PartI.expression_kernel,
-  `AFStability.PartI.face_volume_laws, `AFStability.PartI.finite_surface_polytope,
-  `AFStability.PartI.intrinsic_area_exists, `AFStability.PartI.intrinsic_area_finite_of_polytopes,
-  `AFStability.PartI.locality, `AFStability.PartI.maximal_support, `AFStability.PartI.minkowski_intrinsic,
-  `AFStability.PartI.monotone, `AFStability.PartI.polyhedral_area, `AFStability.PartI.polytopal_equality,
-  `AFStability.PartI.saturated_projection, `AFStability.PartI.support_of_compatible, `AFStability.PartI.weak_area]
+def projectName (n : Name) : Bool := (`AFPart2).isPrefixOf n || (`AFStability).isPrefixOf n || (`AFGeometry).isPrefixOf n || (`MixedVolume).isPrefixOf n
 
 /-- Include the structure constants of primitive projection nodes as well as ordinary constants. -/
 def exprDeps (e : Expr) : IO (Array Name) := do
@@ -84,13 +74,12 @@ run_cmd do
       stockSet := stockSet.insert ax
   let actual := r.axioms.toArray.qsort Name.lt
   let stock := stockSet.toArray.qsort Name.lt
-  let expected := expected.qsort Name.lt
   liftIO <| IO.println s!"root={root}"
   liftIO <| IO.println s!"project_modules={r.modules.size} project_declarations={r.declarations} theorem_bodies={r.theoremBodies} definition_bodies={r.definitionBodies} opaque_bodies={r.opaqueBodies}"
   liftIO <| IO.println s!"external_boundary={r.external.size} stock_axioms={stock}"
   liftIO <| IO.println s!"project_axioms={actual.size}"
   for ax in actual do liftIO <| IO.println ax
-  unless actual == expected do throwError "Actual project axioms differ from the 19-source whitelist: {actual}"
+  unless actual.isEmpty do throwError "Unexpected project axioms: {actual}"
   unless stock == (#[`propext,`Classical.choice,`Quot.sound].qsort Name.lt) do throwError "Unexpected stock axiom: {stock}"
   liftIO <| IO.println "all_project_proof_bodies_available=true whitelist_exact=true"
 

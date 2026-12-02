@@ -1,167 +1,83 @@
-% !TeX program = xelatex
-% Compile twice with XeLaTeX (TeX Live, including Chinese language support).
+% Compile with XeLaTeX.
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=23mm,top=22mm,bottom=22mm,headheight=15pt]{geometry}
-\usepackage{fontspec,xeCJK,amsmath,amssymb,xcolor,fancyhdr,titlesec,hyperref}
+\usepackage[top=24mm,bottom=25mm,left=25mm,right=25mm,footskip=11mm]{geometry}
+\usepackage{amsmath,fontspec,xcolor,fancyhdr}
+\usepackage{unicode-math}
 \setmainfont[BoldFont=texgyrepagella-bold.otf,ItalicFont=texgyrepagella-italic.otf]{texgyrepagella-regular.otf}
-\setmonofont[Scale=.83]{lmmono10-regular.otf}
+\setsansfont[BoldFont=texgyreheros-bold.otf]{texgyreheros-regular.otf}
+\setmonofont[Scale=.88]{lmmono10-regular.otf}
+\setmathfont{texgyrepagella-math.otf}
+\usepackage[unicode,hidelinks]{hyperref}
+\definecolor{ink}{HTML}{1E343A}
+\definecolor{teal}{HTML}{23615C}
+\definecolor{rulegray}{HTML}{ADC4BE}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\fancyhf{}\pagestyle{fancy}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.35pt}
+\fancyfoot[R]{\small\sffamily\color{teal}\thepage}
+\newcommand{\topic}[1]{\par\addvspace{9pt}{\sffamily\large\bfseries\color{teal}#1\par}\nobreak\vspace{1pt}}
+\newcommand{\name}[1]{\nolinkurl{#1}}
+\newcommand{\entry}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\V}{\mathrm V}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\spt}{\operatorname{supp}}
+
+\usepackage{xeCJK}
 \setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
 \setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
-\definecolor{ink}{HTML}{1E2A34}
-\definecolor{accent}{HTML}{165763}
-\definecolor{muted}{HTML}{566C73}
-\hypersetup{unicode,pdftitle={Alexandrov–Fenchel 稳定性定理的 Lean 证明（中文版）},colorlinks=true,urlcolor=accent,linkcolor=accent}
-\urlstyle{same}
-\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{muted} Alexandrov--Fenchel 稳定性}\fancyhead[R]{\small\color{muted} 定理 1 · Lean 4}
-\fancyfoot[R]{\small\color{muted}\thepage}
-\renewcommand{\headrulewidth}{0.25pt}
-\setcounter{secnumdepth}{0}
-\titleformat{\section}{\Huge\sffamily\bfseries\color{ink}}{}{0pt}{}
-\titleformat{\subsection}{\LARGE\sffamily\bfseries\color{accent}}{}{0pt}{}
-\titleformat{\subsubsection}{\large\sffamily\bfseries\color{accent}}{}{0pt}{}
-\titlespacing*{\section}{0pt}{0pt}{12pt}
-\titlespacing*{\subsection}{0pt}{3pt}{12pt}
-\titlespacing*{\subsubsection}{0pt}{6pt}{3pt}
-\setlength{\parindent}{0pt}\setlength{\parskip}{6.5pt plus .2pt}
-\setlength{\emergencystretch}{2em}
-\linespread{1.13}\color{ink}
-\providecommand{\tightlist}{}
-\providecommand{\pandocbounded}[1]{#1}
+\hypersetup{pdftitle={混合体积与 AF 稳定性：Lean 证明指南（中文版）},pdfauthor={},pdfsubject={定理 1 的假设、已证明的结论与 Lean 公理检查}}
+\fancyfoot[L]{\small\sffamily\color{teal}混合体积与 AF 稳定性\enspace/\enspace 中文版}
 \begin{document}
-\section{Alexandrov--Fenchel 稳定性定理的 Lean 证明（中文版）}\label{alexandrovfenchel-ux7a33ux5b9aux6027ux5b9aux7406ux7684-lean-ux8bc1ux660e}
+{\sffamily\fontsize{24}{29}\selectfont\bfseries\color{ink}混合体积与 AF 稳定性\par}
+{\sffamily\large Lean 证明指南（中文版）\par}
+\topic{定理 1}
+设 $n\ge2$，$B$ 为 $\mathbb R^n$ 中的闭单位球，$\CC=(C_1,\ldots,C_{n-2})$ 为一组非空紧凸集。对于每个非空指标集 $J$，记 $E_J=\sum_{j\in J}\operatorname{span}(C_j-C_j)$。定理对 $\CC$ 的假设是临界性，即每个这样的 $J$ 都满足 $\dim E_J\ge |J|+1$。在取等的指标集中，按包含关系取极大元，得到极大临界块的集合 $\MM(\CC)$。当 $n=2$ 时，参考组和 $\MM(\CC)$ 均为空。
 
-\subsection{定理 1 与它的假设}\label{ux5b9aux7406-1-ux4e0eux5b83ux7684ux5047ux8bbe}
+记 $Q_{\CC}(f,g)=\V_n(f,g,\CC)$，其中混合体积按双线性延拓到支撑函数的有限实线性组合。存在常数 $K_{\CC}\ge0$，使得对每个满足 $Q_{\CC}(f,h_B)=0$ 的 $f$，可以选取一个向量 $s\in\mathbb R^n$，并为每个 $J\in\MM(\CC)$ 选取一个退化函数 $\chi_J$，使得
+$$
+\int_{S^{n-1}}\!\left| f(u)-\langle s,u\rangle-
+    \sum_{J\in\MM(\CC)}\chi_J(u)\right|\, dS_{X,\CC}(u)
+\;\le\; K_{\CC}\sqrt{-Q_{\CC}(f,f)}
+$$
+对每个非空紧凸集 $X\subseteq B$ 都成立。常数只依赖于参考组。向量 $s$ 和各个修正项可以依赖于 $f$，并且同一组选取对所有测试凸体 $X$ 都有效。
 
-在论文 \emph{Stability in the Alexandrov--Fenchel inequality} 中，定理 1 是一个对所有测试凸体同时成立的 \(L^1\) 估计。Lean 从等号文章 \emph{Equality cases of the Alexandrov--Fenchel inequality} 的 Part I（第 2--5 节）直接引用 19 条几何结果，并证明从这 19 条结果到稳定性定理 1 的推导。下文的论文编号采用本工程所对应的稿本。
+\topic{临界块上的修正项与混合面积测度}
+记 $\CC_J=(C_j)_{j\in J}$，必要时将其中每个参考体平移到 $E_J$ 中。称 $\chi_J$ 是 $J$ 上的退化函数，是指存在紧凸集 $M,N\subseteq E_J$，使 $\chi_J=h_M-h_N$，且 $\V_{E_J}(M,\CC_J)=\V_{E_J}(N,\CC_J)$。这里的混合体积由 $E_J$ 上的欧氏体积定义。
 
-\textbf{定理 1。} 设 \(n\ge2\)，\(B\) 为欧氏单位球，\(\mathcal C=(C_1,\ldots,C_{n-2})\) 为临界凸体组。记 \(\mathcal A\) 为它的最大临界块族。存在 \(K_{\mathcal C}\ge0\)，使得对每个满足 \(V_n(f,B,\mathcal C)=0\) 的虚体 \(f\)（两个支撑函数之差），都存在 \(s\in\mathbb R^n\) 和各块上的退化函数 \(\chi_\alpha\)，使每个凸体 \(X\subseteq B\) 都满足
+混合面积测度 $S_{X,\CC}$ 由恒等式 $\int h_Y\,dS_{X,\CC}=n\V_n(Y,X,\CC)$ 刻画，其中 $Y$ 可取任意凸体。Lean 语句对每个满足这条恒等式的测度给出上述估计。这种测度的存在性与唯一性也都有证明。
 
-\[
-\int_{S^{n-1}}\!\left| f(u)-\langle s,u\rangle-\sum_{\alpha\in\mathcal A}\chi_\alpha(u)\right|\,dS_{X,\mathcal C}(u)
-\le K_{\mathcal C}\sqrt{-V_n(f,f,\mathcal C)}.
-\]
-
-常数在选择 \(f\) 之前确定。平移和全部退化函数在选择 \(X\) 之前确定。主声明为 \texttt{AFStability.theoremOne\ :\ AFStability.TheoremOne}。\texttt{TheoremOne} 给出命题，\texttt{theoremOne} 给出证明。
-
-\textbf{``临界''和``退化''的具体含义。} 对指标集 \(I\)，令 \(E_I\) 为各 \(C_i-C_i\)（\(i\in I\)）生成的线性空间。临界性要求每个非空 \(I\) 都满足 \(\dim E_I\ge |I|+1\)。取等且按包含关系极大的 \(I\) 就是最大临界块。对这样的块 \(\alpha\)，\(\chi_\alpha=h_M-h_N\)，其中 \(M,N\subseteq E_\alpha\) 且 \(V_{E_\alpha}(M,\mathcal C_\alpha)=V_{E_\alpha}(N,\mathcal C_\alpha)\)。参见 \texttt{Critical} 和 \texttt{Degenerate}。
-
-\textbf{如何读这份清单。} 接下来的三节穷尽工程中主定理实际使用的几何公理。之后按稳定性论文的证明顺序列出已证结果。在工程内的 Markdown 版中可点击声明名跳到源码。完整证明依赖见随工程提供的 逐定理索引 \texttt{docs/proof-dependencies.tsv}。Lean 同时使用 mathlib 中已有的定理及其标准逻辑基础。
-
+\topic{Lean 中的定理语句}
+\name{AFStability.theoremOne} 给出 \name{AFStability.TheoremOne} 的证明。\name{AFStability.HoldsWith} 写出了积分估计及其中量词的顺序。
 \newpage
-\subsection{直接引用 · 混合体积与面积测度}\label{ux76f4ux63a5ux5f15ux7528-ux6df7ux5408ux4f53ux79efux4e0eux9762ux79efux6d4bux5ea6}
+{\sffamily\fontsize{21}{26}\selectfont\bfseries\color{ink}证明用到了哪些结果\par}
+\topic{已在 Lean 中证明的几何定理}
+\entry{混合体积。} 用欧氏体积的极化定义对称混合体积。已证明加权 Minkowski 和的体积多项式公式、混合体积的多线性、Alexandrov--Fenchel 不等式和混合体积的维数判据。
 
-下列 19 个声明在源码中均为 \texttt{axiom}，完整名称均以 \texttt{AFStability.PartI.} 开头。记 \(Q_{\mathcal C}(f,g)=V_n(f,g,\mathcal C)\)。下列编号只用于查阅本清单。
+\entry{混合面积测度。} 在每个正维数，任意一组紧凸体都确定唯一的混合面积测度。当各个凸体按 Hausdorff 距离收敛时，对应的测度弱收敛。在 $n\ge2$ 维，多面体组的测度有有限支撑，每个单位法向上的质量等于相应暴露面的内在混合体积。一维时，测度为 $\delta_{-1}+\delta_{+1}$。弱连续性的声明为 \name{MixedVolume.continuous_mixedAreaMeasure}。
 
-\textbf{01　混合面积测度的存在。} 对每个参考组 \(\mathcal C\) 和凸体 \(X\)，存在有限正测度 \(S_{X,\mathcal C}\)，使每个凸体 \(K\) 都满足 \(\int h_K\,dS_{X,\mathcal C}=nV_n(K,X,\mathcal C)\)。等号文 §2.1，式 (2.2)。\texttt{exists\_\allowbreak{}area}（\texttt{PartI.lean}）
+\entry{多面体的等号分类。} 设 $\mathcal P$ 为临界多面体组，且 $Q_{\mathcal P}(f,g)=0$ 对每个虚支撑函数 $g$ 都成立。在 $\spt S_{B,\mathcal P}$ 上，$f$ 等于一个线性函数与每个极大临界块上的一个退化函数之和。证明先沿一般方向投影降维，再把所得修正在混合面积测度的支撑上拼合。对应声明为 \name{AFStability.PartI.polytopal_equality}。
 
-\textbf{02　弱连续性。} 固定 \(X\)。若参考组的每个槽按 Hausdorff 距离收敛，则相应的 \(S_{X,\mathcal C_j}\) 弱收敛于 \(S_{X,\mathcal C}\)。等号文 §2.1，式 (2.2) 后。\texttt{weak\_\allowbreak{}area}（\texttt{ApproximationLimit.lean}）
+\entry{稳定性。} 多面体等号分类用于证明多面体参考组的稳定性估计。随后，通过替换临界块中的参考体和逼近，将估计推广到任意临界紧凸体组，其中也允许低维参考体。
 
-\textbf{03　非负性及严格正的维数判据。} 凸体的混合体积非负，严格正当且仅当每个非空子组的 Minkowski 和的仿射维数至少是该子组的大小。这里的子组允许包含两个测试槽中的任意槽。等号文 §2.1、§2.3 的 Fact 2.1。\texttt{dimension\_\allowbreak{}criterion}（\texttt{PartI.lean}）
+\topic{假设与复核}
+定理所需的几何条件已列在第一页。多面体等号分类和定理 1 使用的项目公理数均为零。Lean 给出的公理依赖只有 \name{propext}、\name{Classical.choice} 和 \name{Quot.sound}。
 
-\textbf{04　单调性。} 若 \(X\subseteq Y\)，则对每个凸体 \(T\)，有 \(Q_{\mathcal C}(X,T)\le Q_{\mathcal C}(Y,T)\)。等号文 §2.1，式 (2.1) 后。\texttt{monotone}（\texttt{PartI.lean}）
-
-\textbf{05　凸体的 Alexandrov--Fenchel 不等式。} \(Q_{\mathcal C}(X,X)Q_{\mathcal C}(Y,Y)\le Q_{\mathcal C}(X,Y)^2\)，其中 \(X,Y\) 为凸体。等号文式 (1.1)，Part I 的 §5.2 使用这一经典不等式。\texttt{body\_\allowbreak{}AF}（\texttt{PartI.lean}）
-
-\textbf{06　局部性。} 若虚体 \(p,m\) 对应的函数均非负，且在球面的每一点至少有一者为零，则 \(Q_{\mathcal C}(p,m)=0\)。等号文 §2.2，推导式 (2.3) 时所用的局部性。\texttt{locality}（\texttt{PartI.lean}）
-
-\textbf{07　球给出最大的支撑。} 每个凸体 \(X\) 均满足 \(\operatorname{supp} S_{X,\mathcal C}\subseteq\operatorname{supp}S_{B,\mathcal C}\)。等号文 §2.3，式 (2.4)。\texttt{maximal\_\allowbreak{}support}（\texttt{PartI.lean}）
-
-由这些输入，Lean 证明了混合面积测度的唯一性 \texttt{isArea\_\allowbreak{}unique}，并由 06 推出了式 (2.3) 的虚体恒等式 \(Q_{\mathcal C}(|f|,|f|)=Q_{\mathcal C}(f,f)\)。\texttt{virtual\_\allowbreak{}abs\_\allowbreak{}self}
-
-\newpage
-\subsection{直接引用 · 投影与内在测度}\label{ux76f4ux63a5ux5f15ux7528-ux6295ux5f71ux4e0eux5185ux5728ux6d4bux5ea6}
-
-\textbf{08　投影乘积公式。} 若 \(d=|I|+1=\dim E\)，\(Y\subseteq E\)，并且 \(i\in I\) 时 \(C_i\) 的方向空间包含于 \(E\)，则有
-
-\[
-V_n(Y,Z,\mathcal C)=\binom nd^{-1}
-V_E(Y,\mathcal C_I)\,V_{E^\perp}(P_{E^\perp}Z,P_{E^\perp}\mathcal C_{I^c}).
-\]
-
-内在因子中的凸体可先平移到 \(E\)，块外凸体逐个投影。等号文 §2.3，式 (2.5)。\texttt{saturated\_\allowbreak{}projection}（\texttt{BlockProjection.lean}）
-
-\textbf{09　内在混合面积测度的存在。} 给定最大临界块 \(\alpha\)，在 \(E=E_\alpha\)（\(d=\dim E\)）的单位球面上存在 \(\xi\)，对所有 \(K\subseteq E\) 满足 \(\int h_K\,d\xi=d\,V_E(K,\mathcal C_\alpha)\)。等号文 §2.1 的式 (2.2) 应用于 \(E\)，§4 采用这一测度。\texttt{intrinsic\_\allowbreak{}area\_\allowbreak{}exists}（\texttt{IntrinsicPartI.lean}）
-
-\textbf{10　多面体块的内在测度有有限支撑。} 若 \(\alpha\) 中的每个参考体都是多面体，则由 09 刻画的内在测度有有限支撑。等号文 §§2.1、5.1 的多面体面面积公式及其极化。\texttt{intrinsic\_\allowbreak{}area\_\allowbreak{}finite\_\allowbreak{}of\_\allowbreak{}polytopes}（\texttt{IntrinsicPartI.lean}）
-
-\textbf{11　Minkowski 存在定理。} 在 \(d\ge2\) 维欧氏空间，球面上的有限正测度若一阶矩为零，且支撑张成整个空间，则它是一个满维凸体的表面积测度。等号文 §4 开头。\texttt{minkowski\_\allowbreak{}intrinsic}（\texttt{IntrinsicPartI.lean}）
-
-\textbf{12　有限支撑的 Minkowski 解为多面体。} 若满维凸体 \(A\) 的表面积测度有有限支撑，则 \(A\) 是多面体。等号文 §4 开头的离散 Minkowski 定理及平移意义下的唯一性。\texttt{finite\_\allowbreak{}surface\_\allowbreak{}polytope}（\texttt{GluingCoordinate.lean}）
-
-\textbf{13　更换临界块时的固定密度。} 固定块外的参考体以及测试凸体 \(K,X\)。存在同一个 \(E_\alpha\) 上的虚体 \(r\)，满足 \(V_n(K,X,\mathcal T)=\int r\,d\xi_{\mathcal T_\alpha}\)。量词包括原来的块，以及将全块替换成同一满维内在凸体的 \(|\alpha|\) 个副本。等号文\textbf{引理 4.1 的第一项}。\texttt{critical\_\allowbreak{}volume\_\allowbreak{}density\_\allowbreak{}4\_\allowbreak{}1}（\texttt{IntrinsicPartI.lean}）
-
-由 08 和内在积分表示，Lean 推出式 (2.6) 所需的配对公式。内在测度的一阶矩为零也有单独证明。\texttt{volume\_\allowbreak{}projection\_\allowbreak{}2\_\allowbreak{}6}、\texttt{intrinsic\_\allowbreak{}area\_\allowbreak{}centered}
-
-\newpage
-\subsection{直接引用 · 等号与多面体的暴露面}\label{ux76f4ux63a5ux5f15ux7528-ux7b49ux53f7ux4e0eux591aux9762ux4f53ux7684ux66b4ux9732ux9762}
-
-\textbf{14　平移与退化函数给出核元素。} 对临界组 \(\mathcal C\)，若虚体 \(r\) 在整个球面上等于一个线性函数加上各最大临界块的退化函数之和，则对每个虚体 \(g\) 有 \(Q_{\mathcal C}(r,g)=0\)。等号文 §3.3。\texttt{expression\_\allowbreak{}kernel}（\texttt{PatchGeometry.lean}）
-
-\textbf{15　多面体组的核刻画。} 若临界参考组 \(\mathcal P\) 全由多面体组成，且对每个虚体 \(g\) 有 \(Q_{\mathcal P}(f,g)=0\)，则 \(f\) 在 \(\operatorname{supp}S_{B,\mathcal P}\) 上等于一个线性函数加上各块的退化函数。等号文定理 3.3（Shenfeld--van Handel 的多面体等号定理）。\texttt{polytopal\_\allowbreak{}equality}（\texttt{PolytopalBase.lean}）
-
-\textbf{16　相容法扇上的支撑。} 若满维多面体 \(R\) 的法扇细分每个参考体的法扇，则 \(S_{R,\mathcal C}\) 的支撑包含于 \(R\) 的各刻面外单位法向量构成的集合。等号文 §5.1。\texttt{support\_\allowbreak{}of\_\allowbreak{}compatible}（\texttt{PolytopalBase.lean}）
-
-\textbf{17　多面体混合面积测度的原子质量。} 在任意 \(m\ge2\) 维欧氏空间中，\(m-1\) 个多面体的混合面积测度满足支撑函数积分表示，有有限支撑，且方向 \(u\) 处的质量为
-
-\[
-S_{P_1,\ldots,P_{m-1}}(\{u\})
-=V_{u^\perp}\big(F(P_1,u),\ldots,F(P_{m-1},u)\big).
-\]
-
-暴露面平移到 \(u^\perp\) 计算。等号文 §2.1 式 (2.2)、§5.1 式 (5.2)。\texttt{polyhedral\_\allowbreak{}area}（\texttt{GraphPartIFaceLaws.lean}）
-
-\textbf{18　共同法扇上的面求和公式。} 对任意测试凸体 \(X\)，将 \(h_X\) 乘以各法向处的面混合体积并求和，得到 \(nV_n(X,K,L,\mathcal D_{\setminus b})\)。这里 \(K,L\) 为共同法扇上的多面体，保留的参考槽也与该法扇相容。这是 (2.2) 和 (5.2) 的积分形式，在工程中另列为输入。\texttt{convex\_\allowbreak{}face\_\allowbreak{}law}（\texttt{PatchGeometry.lean}）
-
-\textbf{19　面混合体积的基本性质。} 在 \(u^\perp\) 固定其余暴露面，对两个真实凸体的暴露面所作的混合体积配对满足非负性、AF 不等式，以及第一槽的 Minkowski 可加性和正齐次性。等号文 §§2.1、5.1--5.2。\texttt{face\_\allowbreak{}volume\_\allowbreak{}laws}（\texttt{PatchGeometry.lean}）
-
-这里的 19 是 Lean 实际引用的声明数。例如，17 和 18 都用到 (5.2)。第 15 项给出多面体组的等号刻画。工程另外证明了多面体组的定量稳定性。\texttt{polytopal\_\allowbreak{}stability}
-
-\newpage
-\subsection{已证明 · 一个最大临界块与多面体替换}\label{ux5df2ux8bc1ux660e-ux4e00ux4e2aux6700ux5927ux4e34ux754cux5757ux4e0eux591aux9762ux4f53ux66ffux6362}
-
-称含有至少一个非多面体参考体的最大临界块为异常块。下列编号属于稳定性文章，个别条目标明等号文章编号。链接指向论文论证在工程中的主要入口。
-
-\textbf{引理 1.2--1.3　内在对偶与共同归一化。} 1.2 由所有块替换上的配对消失，推出内在函数到线性函数的加权 \(L^1\) 距离估计，相应几何数据也在工程中构造。1.3 从 \(f\) 中扣除块上的修正，使所需混合矩对所有替换同时为零，并控制能量损失。\texttt{intrinsic\_\allowbreak{}duality}、\texttt{mixed\_\allowbreak{}area\_\allowbreak{}duality\_\allowbreak{}family}、\texttt{normalize\_\allowbreak{}one\_\allowbreak{}block}、\texttt{actual\_\allowbreak{}normal\_\allowbreak{}family}
-
-\textbf{引理 1.4--1.6　有限求积与迹。} 1.4 将可积的有限维随机向量的期望写成有限凸组合。1.5 构造随机有限原子测度，每个样本保留总质量、一阶矩和二阶矩，其期望恢复原测度。1.6 选出还能匹配事先指定的有限组连续函数积分的样本，并取得在有限集 \(U\) 上的迹估计。\texttt{finiteExpectation}、\texttt{sphereBarycentricQuadrature}、\texttt{finiteCriticalTraces}、\texttt{criticalTraceSampleInputs}
-
-\textbf{引理 1.7　纤维图与能量。} 设块外参考体都是多面体，记 \(B_{E_\alpha}=B\cap E_\alpha\)。对 \(E_\alpha\) 中每个单位向量 \(v\) 构造非空连通图。顶点半径、边数和顶点数有统一界，正边权取自固定有限集，射线方向属于 \(U=\operatorname{supp}S_{B_{E_\alpha},\mathcal C}\)。对内在测度 \(\lambda\) 有限支撑的多面体替换，若 \(z|_U=0\)，则
-
-\[
--nV_n(z,z,\mathcal C_\lambda)=q_{0,\lambda}(z)+
-\frac{\int q_v\big(z(v+\cdot)\big)\,d\lambda(v)}
-{(n-1)\binom{n-2}{|\alpha|}}.
-\]
-
-左端的负号以及右端的二项式均保留了原文的归一化。赤道边权与固定参考替换一致时，还得到赤道部分的 \(L^1\) 估计。\texttt{all\_\allowbreak{}direction\_\allowbreak{}graphs}、\texttt{canonical\_\allowbreak{}graph\_\allowbreak{}energy}、\texttt{canonical\_\allowbreak{}equatorial\_\allowbreak{}bound\_\allowbreak{}of\_\allowbreak{}weights}
-
-\textbf{引理 1.8 与命题 1.1。} 设块外参考体都是多面体。先固定仅依赖于参考组的稳定性常数 \(K\)，再对任意指定的有限组连续函数，选出一个匹配全部积分并满足该常数估计的替换。再放宽块外参考体并取极限，得到至多有一个异常块的完整结论。\texttt{lemmaOneEight}、\texttt{selected\_\allowbreak{}of\_\allowbreak{}polytopal\_\allowbreak{}outside}、\texttt{propositionOneOne}
-
-\textbf{命题 1.9 与等号文命题 7.1。} 从临界多面体组出发，固定最大临界块，放大其余参考体，仍可控制稳定性常数。命题 1.9 将该常数控制为 \(O_{M,\mathcal P}(1+K)\)，其中对 \(\mathcal P\) 的依赖由原文指定的混合体积正下界控制。这两条定量结果均有证明。\texttt{propositionOneNine}、\texttt{equalitySevenOne}
-
-\newpage
-\subsection{已证明 · 多个异常块与一般定理}\label{ux5df2ux8bc1ux660e-ux591aux4e2aux5f02ux5e38ux5757ux4e0eux4e00ux822cux5b9aux7406}
-
-\textbf{引理 2.1　同时归一化两个块。} 对两个不同的最大临界块 \(\alpha,\beta\)，构造共同的修正，使所需混合矩在各替换下同时消失，并以原始亏量控制修正前后的误差和能量。\texttt{normalize\_\allowbreak{}two\_\allowbreak{}blocks}
-
-\textbf{引理 2.2　比较两个迹测度。} 设 \(w\) 是一个线性函数加上未替换块的退化函数之和。扣除由 \(s_\beta\in E_\beta\) 给出的线性函数后，用一个块对应的测度上的 \(L^1\) 范数控制另一个块上的误差。Lean 分别证明具体测度之间的比较以及线性部分在弱收敛邻域的统一控制，选样时通过可数覆盖取得归纳所需的统一常数。\texttt{ComparisonGeometry.compare}、\texttt{linearControl}、\texttt{selectOnCountableCover}
-
-\textbf{引理 2.3　拼接三个修正。} 分别在只换 \(\alpha\)、只换 \(\beta\)、同时更换两块的三个凸体组上取得修正，然后在原组上构造一个共同修正并估计其误差。\texttt{threeCornerGluing}、\texttt{SampleGeometry.glue}
-
-\textbf{引理 2.4 与定理 1。} 从相互独立的随机多面体替换中同时选出三个估计成立的组合。对异常块数作归纳，命题 1.1 给出起点，两个块的替换给出归纳步。当原组有任意多个异常块时，仍得到第一页中的同一个定理。\texttt{selectThree}、\texttt{PairLaw.estimate}、\texttt{twoBlockStep\_\allowbreak{}from\_\allowbreak{}partI}、\texttt{theoremOne}
-
-\subsubsection{如何核对}\label{ux5982ux4f55ux6838ux5bf9}
-
-在解压后的工程根目录运行
-
+几何部分位于 \name{mixed-volume-lean} 仓库，依赖 mathlib。用 \verb|import AFGeometry| 导入完整几何库。在仓库根目录运行
+\begin{verbatim}
+lake build
+lake env lean Audit.lean
+\end{verbatim}
+\name{af-stability-lean} 仓库导入固定版本的几何库。在稳定性仓库的根目录运行
 \begin{verbatim}
 lake build
 lake env lean CheckStability.lean
 lake env lean AuditTheoremOne.lean
 \end{verbatim}
-
-\texttt{CheckStability.lean} 展开主定理的量词，并逐名检查主要结论允许使用的公理。\texttt{AuditTheoremOne.lean} 从主定理的证明项递归追踪实际依赖。本版的结果为 19 个工程公理和 2,400 个工程定理证明体。mathlib 一侧的基础公理为 \texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}。
-
-\texttt{docs/proof-dependencies.tsv} 按 Lean 模块和完整声明名排序，含私有及自动生成的辅助定理。上面按论文列出的少数配套定理另有独立证明。例如引理 1.7 的所有方向版本可单独调用，主定理只需正质量原子上的图估计。
-
+最后一条命令从定理 1 出发，沿两个项目中的证明逐层检查，列出实际使用的公理。
 \end{document}

@@ -1,0 +1,5 @@
+root=AFStability.theoremOne
+project_modules=505 project_declarations=4257 theorem_bodies=3364 definition_bodies=759 opaque_bodies=0
+external_boundary=4784 stock_axioms=#[propext, Classical.choice, Quot.sound]
+project_axioms=0
+all_project_proof_bodies_available=true whitelist_exact=true

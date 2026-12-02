@@ -15,6 +15,35 @@ open Lean Elab Command
 run_cmd do
   let env ← getEnv
   let names : List Name := [
+    ``MixedVolume.existsUnique_mixedAreaMeasure,
+    ``MixedVolume.continuous_mixedAreaMeasure,
+    ``AFStability.weighted_body_volume_polynomial,
+    ``AFStability.mixedVolume_independent_smul,
+    ``AFStability.mixedVolume_cons_add,
+    ``AFStability.hasDerivWithinAt_volume_minkowski,
+    ``AFStability.radical_summand_outside_blocks,
+    ``AFStability.stability_full_references,
+    ``AFStability.PartI.polytopal_equality,
+    ``AFStability.PartI.polytopal_equality_spatial,
+    ``AFStability.two_block_partition_equality,
+    ``AFStability.PartI.polyhedral_area,
+    ``AFStability.PartI.critical_volume_density_4_1,
+    ``AFStability.PartI.body_AF,
+    ``AFStability.PartI.exists_area,
+    ``AFStability.PartI.weak_area,
+    ``AFStability.PartI.dimension_criterion,
+    ``AFStability.PartI.monotone,
+    ``AFStability.PartI.locality,
+    ``AFStability.PartI.maximal_support,
+    ``AFStability.PartI.saturated_projection,
+    ``AFStability.PartI.intrinsic_area_exists,
+    ``AFStability.PartI.intrinsic_area_finite_of_polytopes,
+    ``AFStability.PartI.minkowski_intrinsic,
+    ``AFStability.PartI.finite_surface_polytope,
+    ``AFStability.PartI.expression_kernel,
+    ``AFStability.PartI.support_of_compatible,
+    ``AFStability.PartI.convex_face_law,
+    ``AFStability.PartI.face_volume_laws,
     ``AFStability.theoremOne,
     ``AFStability.propositionOneOne,
     ``AFStability.lemmaOneEight,
@@ -53,22 +82,11 @@ run_cmd do
     ``AFStability.Graph.positive_ray_marked,
     ``AFStability.Graph.PolytopeVertices.positiveNetworkBounds,
     ``AFStability.Graph.Directions.endpoint_centered ]
-  let partI : List Name := [
-    ``AFStability.PartI.exists_area, ``AFStability.PartI.dimension_criterion,
-    ``AFStability.PartI.monotone, ``AFStability.PartI.body_AF,
-    ``AFStability.PartI.locality, ``AFStability.PartI.maximal_support,
-    ``AFStability.PartI.saturated_projection, ``AFStability.PartI.weak_area,
-    ``AFStability.PartI.polytopal_equality, ``AFStability.PartI.support_of_compatible,
-    ``AFStability.PartI.intrinsic_area_exists, ``AFStability.PartI.intrinsic_area_finite_of_polytopes,
-    ``AFStability.PartI.minkowski_intrinsic, ``AFStability.PartI.critical_volume_density_4_1,
-    ``AFStability.PartI.finite_surface_polytope, ``AFStability.PartI.expression_kernel,
-    ``AFStability.PartI.convex_face_law, ``AFStability.PartI.face_volume_laws,
-    ``AFStability.PartI.polyhedral_area ]
   for n in names do
     unless (env.find? n).any (·.isTheorem) do
       throwError "Missing theorem {n}"
     let deps ← Lean.collectAxioms n
     for dep in deps do
-      unless [`propext,`Classical.choice,`Quot.sound].contains dep || partI.contains dep do
+      unless [`propext,`Classical.choice,`Quot.sound].contains dep do
         throwError "Unlisted axiom {dep} in {n}"
     logInfo m!"{n}: {deps}"
